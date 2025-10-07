@@ -1,26 +1,95 @@
-# MosQ IoT Dashboard
+# MosQ IoT System
 
-Dashboard React untuk sistem IoT MosQ - monitoring perangkap nyamuk Aedes dengan fitur real-time, peta interaktif, dan analisis data.
+Complete IoT system untuk monitoring dan klasifikasi nyamuk Aedes aegypti real-time dengan ESP32-CAM, machine learning inference server, dan React dashboard.
 
-## 🚀 Fitur Utama
+## 🏗️ System Architecture
 
-- **Peta Interaktif**: Menampilkan lokasi semua perangkat dengan marker status online/offline
-- **Real-time Updates**: WebSocket connection dengan fallback polling otomatis
-- **Dashboard Analytics**: Kartu ringkasan dengan statistik total aedes, tangkapan, dan data lingkungan
-- **Detail Device**: Panel slide-in dengan grafik trend dan distribusi spesies
+```
+ESP32-CAM → Python Flask Server → Firebase RTDB → React Dashboard
+    ↓              ↓                    ↓              ↓
+Image Capture → ML Classification → Store Results → Real-time UI
+```
+
+## 🦟 Components
+
+### 1. **React Dashboard** (`/frontend`)
+- **Peta Interaktif**: Menampilkan lokasi semua perangkat dengan marker status
+- **Real-time Updates**: Live classification results dari Firebase
+- **Dashboard Analytics**: Kartu ringkasan dengan statistik total aedes dan tangkapan
+- **Device Management**: Panel detail device dengan grafik trend dan distribusi
 - **Responsive Design**: Optimized untuk desktop dan mobile
-- **Status Connection**: Indikator koneksi real-time dan status sistem
+
+### 2. **Python Inference Server** (`/server`)
+- **TensorFlow Lite Inference**: Fast CPU-based mosquito classification
+- **Flask REST API**: Handles image uploads from ESP32-CAM
+- **Firebase Integration**: Real-time database untuk storing results
+- **Image Preprocessing**: Automatic resize dan normalization (224x224)
+- **API Security**: API key authentication dan error handling
+
+### 3. **ESP32-CAM Client** (`/esp32`)
+- **Camera Capture**: High-quality JPEG images (224x224, ~100-200KB)
+- **WiFi Communication**: Multipart upload ke inference server
+- **Sensor Integration**: Temperature, humidity, dan RSSI data
+- **Power Management**: Deep sleep support untuk battery operation
+
+## 🚀 Quick Start
+
+### Option 1: Complete System Setup
+
+```bash
+# 1. Clone repository
+git clone https://github.com/rioBMO/Mosq-IOT.git
+cd Mosq-IOT
+
+# 2. Setup inference server
+cd server
+python setup.py
+python convert_models.py  # Convert your trained models
+python app.py             # Start server
+
+# 3. Setup dashboard (new terminal)
+cd ../frontend
+npm install
+npm start
+
+# 4. Program ESP32-CAM with code in /esp32
+```
+
+### Option 2: Dashboard Only (Firebase Mock Data)
+
+```bash
+# For dashboard development/testing
+npm install
+npm start
+```
 
 ## 🛠️ Tech Stack
 
+### Frontend (React Dashboard)
 - **React 18** - UI Framework dengan functional components dan hooks
 - **React-Leaflet** - Peta interaktif dan markers
 - **Recharts** - Grafik dan visualisasi data
 - **TailwindCSS** - Styling dan responsive design
 - **Lucide React** - Icons set yang modern
-- **Axios** - HTTP client untuk API calls
-- **Socket.io-client** - Real-time communication
-- **PostCSS & Autoprefixer** - CSS processing
+- **Firebase SDK** - Real-time database integration
+
+### Backend (Inference Server)
+- **Python Flask** - Web server framework
+- **TensorFlow Lite** - ML inference engine
+- **OpenCV & Pillow** - Image processing
+- **Firebase Admin SDK** - Database integration
+- **NumPy** - Numerical computing
+
+### Hardware (ESP32-CAM)
+- **Arduino Framework** - ESP32 programming
+- **ESP32-CAM Module** - Camera dan WiFi communication
+- **DHT22 Sensor** - Temperature dan humidity monitoring
+- **HTTP Client** - RESTful API communication
+
+### Database & Storage
+- **Firebase Realtime Database** - Real-time data synchronization
+- **Firebase Storage** - Image file storage (optional)
+- **Local File System** - Server-side image caching
 
 ## 📦 Installation & Setup
 
