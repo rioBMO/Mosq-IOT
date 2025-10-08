@@ -7,6 +7,10 @@ import firebaseService from '../firebase/database';
 export const useFirebaseStats = () => {
   const [stats, setStats] = useState({
     total_captures: 0,
+    dbd_count: 0,
+    non_dbd_count: 0,
+    dbd_percentage: 0,
+    // Backward compatibility
     aedes_count: 0,
     non_aedes_count: 0,
     aedes_percentage: 0,
@@ -25,8 +29,19 @@ export const useFirebaseStats = () => {
         setLoading(false);
       });
 
+      // Also listen to classifications to auto-update stats
+      const unsubscribeClassifications = firebaseService.subscribeToClassifications((classifications) => {
+        if (classifications.length > 0) {
+          // Trigger stats recalculation when classifications change
+          firebaseService.updateSystemStats().catch(err => {
+            console.error('Failed to update stats:', err);
+          });
+        }
+      });
+
       return () => {
         if (unsubscribe) unsubscribe();
+        if (unsubscribeClassifications) unsubscribeClassifications();
       };
     } catch (err) {
       setError(err.message);

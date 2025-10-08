@@ -91,16 +91,16 @@ const FirebaseTest = () => {
               <p className="text-sm text-gray-600">Total Captures</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-red-600">{stats.aedes_count}</p>
-              <p className="text-sm text-gray-600">Aedes Count</p>
+              <p className="text-2xl font-bold text-red-600">{stats.dbd_count || stats.aedes_count}</p>
+              <p className="text-sm text-gray-600">DBD Count</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">{stats.non_aedes_count}</p>
-              <p className="text-sm text-gray-600">Non-Aedes Count</p>
+              <p className="text-2xl font-bold text-green-600">{stats.non_dbd_count || stats.non_aedes_count}</p>
+              <p className="text-sm text-gray-600">Non-DBD Count</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-purple-600">{stats.aedes_percentage}%</p>
-              <p className="text-sm text-gray-600">Aedes Percentage</p>
+              <p className="text-2xl font-bold text-purple-600">{stats.dbd_percentage || stats.aedes_percentage}%</p>
+              <p className="text-sm text-gray-600">DBD Percentage</p>
             </div>
           </div>
         )}
@@ -118,11 +118,15 @@ const FirebaseTest = () => {
                 <div className="flex items-center space-x-3">
                   <span className="text-sm font-medium">{capture.device_id}</span>
                   <span className={`px-2 py-1 rounded text-xs ${
-                    capture.label === 'aedes' ? 'bg-red-100 text-red-800' :
-                    capture.label === 'non_aedes' ? 'bg-green-100 text-green-800' :
+                    (capture.label === 'aedes' || capture.label === 'dbd') ? 'bg-red-100 text-red-800' :
+                    (capture.label === 'non_aedes' || capture.label === 'non_dbd') ? 'bg-green-100 text-green-800' :
                     'bg-gray-100 text-gray-800'
                   }`}>
-                    {capture.label || 'Pending'}
+                    {capture.label === 'dbd' ? 'DBD' : 
+                     capture.label === 'non_dbd' ? 'Non-DBD' :
+                     capture.label === 'aedes' ? 'DBD' :
+                     capture.label === 'non_aedes' ? 'Non-DBD' :
+                     capture.label || 'Pending'}
                   </span>
                 </div>
                 <div className="text-right">

@@ -3,7 +3,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 /**
  * TrendChart component - Displays historical trend data
- * Shows aedes, other insects, and total counts over time
+ * Shows DBD, other insects, and total counts over time
  */
 const TrendChart = ({ data = [], height = 200 }) => {
   /**
@@ -58,7 +58,7 @@ const TrendChart = ({ data = [], height = 200 }) => {
             dataKey="aedes" 
             stroke="#ef4444" 
             strokeWidth={2}
-            name="Aedes"
+            name="DBD"
             dot={{ fill: '#ef4444', strokeWidth: 2, r: 4 }}
             activeDot={{ r: 6, stroke: '#ef4444', strokeWidth: 2 }}
           />

@@ -159,12 +159,12 @@ const Dashboard = () => {
   // Summary cards data
   const summaryCards = [
     {
-      title: 'Total Aedes',
+      title: 'Total DBD',
       value: systemStats.totalAedes || 0,
       icon: Bug,
       color: 'text-red-600',
       bgColor: 'bg-red-50',
-      description: 'Aedes mosquitos detected',
+      description: 'DBD mosquitos detected',
       trend: '+5.2%'
     },
     {

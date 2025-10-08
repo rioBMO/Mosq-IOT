@@ -88,30 +88,94 @@ class FirebaseService {
     
     return () => off(capturesRef, 'value', unsubscribe);
   }
+
+  /**
+   * Subscribe to classifications from inference server
+   * This is the PRIMARY data source for server-based classifications
+   */
+  subscribeToClassifications(callback, limit = 50) {
+    const classificationsRef = ref(rtdb, 'classifications');
+    
+    const unsubscribe = onValue(classificationsRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        // Convert to array and transform to captures format
+        const classifications = Object.entries(data).map(([id, item]) => ({
+          id: id,
+          device_id: item.device_id,
+          sample_id: item.sample_id,
+          label: item.label,
+          classification: item.label, // Alias for compatibility
+          confidence: item.confidence,
+          dbd_confidence: item.dbd_confidence,
+          non_dbd_confidence: item.non_dbd_confidence,
+          image_path: item.image_path,
+          image_url: item.image_path, // For display
+          timestamp: item.timestamp,
+          created_at: item.timestamp, // For sorting
+          processing_time: item.processing_time,
+          // Environmental data from metadata
+          temperature: item.metadata?.temperature || 0,
+          humidity: item.metadata?.humidity || 0,
+          rssi: item.metadata?.rssi || 0,
+          // Original metadata
+          metadata: item.metadata
+        }));
+        
+        // Sort by timestamp descending and limit
+        const sortedData = classifications
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .slice(0, limit);
+        
+        callback(sortedData);
+      } else {
+        callback([]);
+      }
+    });
+    
+    return () => off(classificationsRef, 'value', unsubscribe);
+  }
   
   // ===== STATS OPERATIONS =====
   
   /**
    * Calculate and update system statistics
+   * Updated to use classifications from inference server
    */
   async updateSystemStats() {
     try {
-      const capturesRef = ref(rtdb, 'captures');
-      const snapshot = await get(capturesRef);
+      // Try classifications first (from inference server)
+      const classificationsRef = ref(rtdb, 'classifications');
+      const classificationsSnapshot = await get(classificationsRef);
       
-      if (!snapshot.exists()) {
-        return;
+      let captures = [];
+      
+      if (classificationsSnapshot.exists()) {
+        // Use classifications from server
+        const classData = Object.values(classificationsSnapshot.val());
+        captures = classData.map(item => ({
+          label: item.label,
+          temperature: item.metadata?.temperature || 0,
+          humidity: item.metadata?.humidity || 0
+        }));
+      } else {
+        // Fallback to captures if no classifications
+        const capturesRef = ref(rtdb, 'captures');
+        const capturesSnapshot = await get(capturesRef);
+        
+        if (!capturesSnapshot.exists()) {
+          return;
+        }
+        captures = Object.values(capturesSnapshot.val());
       }
-      
-      const captures = Object.values(snapshot.val());
       
       // Calculate stats
       const totalCaptures = captures.length;
-      const aedesCount = captures.filter(c => c.label === 'aedes').length;
-      const nonAedesCount = captures.filter(c => c.label === 'non_aedes').length;
+      const aedesCount = captures.filter(c => c.label === 'dbd' || c.label === 'aedes').length;
+      const nonAedesCount = captures.filter(c => c.label === 'non_dbd' || c.label === 'non_aedes').length;
       const aedesPercentage = totalCaptures > 0 ? (aedesCount / totalCaptures) * 100 : 0;
       
-      // Calculate environmental averages dari yang ada temperature/humidity
+      // Calculate environmental averages
       const environmentalData = captures.filter(c => c.temperature && c.humidity);
       const avgTemperature = environmentalData.length > 0 
         ? environmentalData.reduce((sum, c) => sum + c.temperature, 0) / environmentalData.length 
@@ -122,9 +186,14 @@ class FirebaseService {
       
       const stats = {
         total_captures: totalCaptures,
+        dbd_count: aedesCount,
+        non_dbd_count: nonAedesCount,
+        dbd_percentage: Math.round(aedesPercentage * 10) / 10,
+        // Backward compatibility
         aedes_count: aedesCount,
         non_aedes_count: nonAedesCount,
         aedes_percentage: Math.round(aedesPercentage * 10) / 10,
+        // Environmental data
         avg_temperature: Math.round(avgTemperature * 10) / 10,
         avg_humidity: Math.round(avgHumidity * 10) / 10,
         last_updated: Date.now()
@@ -155,6 +224,10 @@ class FirebaseService {
         // Initialize default stats jika belum ada
         const defaultStats = {
           total_captures: 0,
+          dbd_count: 0,
+          non_dbd_count: 0,
+          dbd_percentage: 0,
+          // Backward compatibility
           aedes_count: 0,
           non_aedes_count: 0,
           aedes_percentage: 0,

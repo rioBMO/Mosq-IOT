@@ -218,7 +218,7 @@ const DeviceDetail = ({ device, isOpen, onClose }) => {
                   <div className="bg-red-50 rounded-lg p-4">
                     <div className="flex items-center space-x-2">
                       <Bug className="h-5 w-5 text-red-600" />
-                      <span className="text-sm font-medium text-red-800">Aedes</span>
+                      <span className="text-sm font-medium text-red-800">DBD</span>
                     </div>
                     <p className="text-2xl font-bold text-red-900 mt-1">{device.aedes}</p>
                     <p className="text-xs text-red-600">

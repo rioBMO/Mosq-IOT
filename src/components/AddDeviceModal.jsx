@@ -274,8 +274,8 @@ const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLoca
                   <h4 className="text-sm font-medium text-blue-900">MosQ Trap IoT Device</h4>
                 </div>
                 <p className="text-xs text-blue-800">
-                  Perangkap nyamuk IoT untuk menangkap dan mengklasifikasikan nyamuk 
-                  (khususnya Aedes aegypti), monitoring lingkungan, dan pelaporan real-time 
+                  Perangkap nyamuk IoT untuk menangkap dan mengklasifikasikan nyamuk DBD 
+                  (Dengue), monitoring lingkungan, dan pelaporan real-time 
                   untuk analisis vektor DBD.
                 </p>
               </div>

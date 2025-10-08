@@ -3,13 +3,13 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recha
 
 /**
  * SpeciesDistributionChart component - Shows pie chart of species distribution
- * Displays aedes vs other insects with custom colors and labels
+ * Displays DBD vs other insects with custom colors and labels
  */
 const SpeciesDistributionChart = ({ aedes = 0, total = 0, height = 200 }) => {
   const other = total - aedes;
   
   const data = [
-    { name: 'Aedes', value: aedes, color: '#ef4444' },
+    { name: 'DBD', value: aedes, color: '#ef4444' },
     { name: 'Lainnya', value: other, color: '#6b7280' }
   ];
 

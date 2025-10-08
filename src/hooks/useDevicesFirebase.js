@@ -50,12 +50,14 @@ const useDevicesFirebase = () => {
       const latestCapture = deviceCaptures
         .sort((a, b) => b.created_at - a.created_at)[0];
 
-      // Calculate counts
-      const aedesCount = deviceCaptures.filter(c => c.label === 'aedes').length;
+      // Calculate counts - support both 'aedes' and 'dbd' labels
+      const aedesCount = deviceCaptures.filter(c => 
+        c.label === 'aedes' || c.label === 'dbd'
+      ).length;
       const totalCount = deviceCaptures.length;
       
       if (aedesCount > 0) {
-        console.log(`✅ Device ${deviceId}: ${aedesCount} aedes dari ${totalCount} total`);
+        console.log(`✅ Device ${deviceId}: ${aedesCount} DBD dari ${totalCount} total`);
       }
 
       // Mock location data (nanti bisa dari database terpisah)
@@ -108,29 +110,31 @@ const useDevicesFirebase = () => {
       setError(null);
       setConnectionStatus('connecting');
 
-      // Subscribe to captures untuk real-time updates
-      const unsubscribe = firebaseService.subscribeToCaptures(async (captures) => {
-        console.log('Firebase captures received:', captures.length);
+      // Subscribe to CLASSIFICATIONS (from inference server) instead of captures
+      const unsubscribe = firebaseService.subscribeToClassifications(async (classifications) => {
+        console.log('Firebase classifications received:', classifications.length);
         
-        if (captures.length === 0) {
-          // Auto-create mock data if no data exists
-          console.log('No data found, creating mock data...');
-          try {
-            await firebaseService.createMockData();
-            console.log('Mock data created successfully');
-          } catch (error) {
-            console.error('Error creating mock data:', error);
-          }
-          return;
-        }
+        // AUTO MOCK DATA DISABLED
+        // Uncomment below to auto-create sample data when Firebase is empty
+        // if (classifications.length === 0) {
+        //   console.log('No data found, creating mock data...');
+        //   try {
+        //     await firebaseService.createMockData();
+        //     console.log('Mock data created successfully');
+        //   } catch (error) {
+        //     console.error('Error creating mock data:', error);
+        //   }
+        //   return;
+        // }
         
-        if (captures.length > 0) {
-          const devicesData = transformCaptureToDevices(captures);
+        if (classifications.length > 0) {
+          const devicesData = transformCaptureToDevices(classifications);
           setDevices(devicesData);
           setConnectionStatus('connected');
           setLastUpdate(new Date().toISOString());
         } else {
           // No data yet, set empty state
+          console.log('✅ Firebase connected - No data yet (waiting for real classifications)');
           setDevices([]);
           setConnectionStatus('connected');
         }

@@ -4,6 +4,9 @@ import FirebaseTest from './components/FirebaseTest';
 import ErrorBoundary from './components/UI/ErrorBoundary';
 import './App.css';
 
+// Import cleanup utilities for development
+import './utils/cleanupFirebase';
+
 function App() {
   const [showTest, setShowTest] = useState(true); // Set to false after testing
 

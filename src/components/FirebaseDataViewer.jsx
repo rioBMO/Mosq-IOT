@@ -44,14 +44,14 @@ const FirebaseDataViewer = () => {
                     {capture.device_id}
                   </span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    capture.label === 'aedes' 
+                    (capture.label === 'aedes' || capture.label === 'dbd')
                       ? 'bg-red-100 text-red-800' 
-                      : capture.label === 'non_aedes'
+                      : (capture.label === 'non_aedes' || capture.label === 'non_dbd')
                       ? 'bg-green-100 text-green-800'
                       : 'bg-gray-100 text-gray-800'
                   }`}>
-                    {capture.label === 'aedes' ? '🦟 DBD' : 
-                     capture.label === 'non_aedes' ? '🪰 Non-DBD' : 
+                    {(capture.label === 'aedes' || capture.label === 'dbd') ? '🦟 DBD' : 
+                     (capture.label === 'non_aedes' || capture.label === 'non_dbd') ? '🪰 Non-DBD' : 
                      '⏳ Processing'}
                   </span>
                 </div>
