@@ -77,7 +77,7 @@ curl http://localhost:5000/stats
 ### Upload Image for Classification
 ```bash
 curl -X POST http://localhost:5000/upload \
-  -H "X-API-KEY: mosquito-iot-2024" \
+  -H "X-API-KEY: your-api-key-here" \
   -F "image=@test_image.jpg" \
   -F "device_id=MOSQ-001" \
   -F "timestamp=1696598400000"
@@ -89,14 +89,14 @@ Edit `server/.env` to customize:
 
 ```env
 # API Security - Change this!
-API_KEY=mosquito-iot-2024
+API_KEY=your-api-key-here
 
 # Model path
 MODEL_PATH=models/dbd_classifier.tflite
 
 # Firebase
 FIREBASE_CRED_PATH=service-account-key.json
-FIREBASE_DB_URL=https://mosq-iot-default-rtdb.asia-southeast1.firebasedatabase.app
+FIREBASE_DB_URL=https://your-project-id-default-rtdb.asia-southeast1.firebasedatabase.app
 
 # Server settings
 HOST=0.0.0.0
@@ -112,7 +112,7 @@ http://[YOUR_LAPTOP_IP]:5000/upload
 
 With headers:
 ```
-X-API-KEY: mosquito-iot-2024
+X-API-KEY: your-api-key-here
 Content-Type: multipart/form-data
 ```
 
