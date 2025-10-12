@@ -6,14 +6,19 @@ import {
   Thermometer, 
   Droplets,
   Clock,
-  ChevronRight
+  ChevronRight,
+  Home
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import useUserPermissions from '../hooks/useUserPermissions';
 
 /**
  * DeviceList component - Shows a list of all devices with key metrics
  * Allows selection and displays status indicators
  */
 const DeviceList = ({ devices = [], onDeviceSelect, selectedDevice }) => {
+  const { isPublic } = useAuth();
+  const permissions = useUserPermissions(devices);
   /**
    * Format timestamp for display
    */
@@ -107,6 +112,7 @@ const DeviceList = ({ devices = [], onDeviceSelect, selectedDevice }) => {
           {devices.map((device) => {
             const priority = getPriorityLevel(device.aedes, device.total);
             const isSelected = selectedDevice && selectedDevice.id === device.id;
+            const isOwned = isPublic && permissions.isOwner(device.id);
             
             return (
               <div
@@ -115,12 +121,19 @@ const DeviceList = ({ devices = [], onDeviceSelect, selectedDevice }) => {
                 className={`
                   p-4 cursor-pointer transition-all duration-200 hover:bg-anti_flash_white-600
                   ${isSelected ? 'bg-bice_blue-100 border-l-4 border-bice_blue-500' : ''}
+                  ${isOwned ? 'bg-green-50 border-l-4 border-green-500' : ''}
                 `}
               >
                 {/* Device Header */}
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
                     <h3 className="font-medium text-polynesian_blue-500">{device.id}</h3>
+                    {isOwned && (
+                      <span className="px-2 py-1 bg-green-200 text-green-800 text-xs rounded-full font-medium flex items-center gap-1">
+                        <Home className="h-3 w-3" />
+                        Alat Saya
+                      </span>
+                    )}
                     {device.isNew && (
                       <span className="px-2 py-1 bg-pumpkin-200 text-pumpkin-800 text-xs rounded-full font-medium animate-pulse">
                         Baru

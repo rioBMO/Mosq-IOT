@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Login from './components/Login';
 import Dashboard from './components/Dashboard';
-import FirebaseTest from './components/FirebaseTest';
+import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/UI/ErrorBoundary';
 import './App.css';
 
@@ -8,38 +11,33 @@ import './App.css';
 import './utils/cleanupFirebase';
 
 function App() {
-  const [showTest, setShowTest] = useState(true); // Set to false after testing
-
   return (
     <div className="App">
       <ErrorBoundary>
-        {showTest ? (
-          <div className="min-h-screen bg-gray-100 py-8">
-            <div className="max-w-6xl mx-auto px-4">
-              <div className="mb-4 text-center">
-                <button
-                  onClick={() => setShowTest(false)}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-                >
-                  🚀 Go to Dashboard
-                </button>
-              </div>
-              <FirebaseTest />
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div className="fixed top-4 right-4 z-50">
-              <button
-                onClick={() => setShowTest(true)}
-                className="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700"
-              >
-                🔧 Test Firebase
-              </button>
-            </div>
-            <Dashboard />
-          </div>
-        )}
+        <AuthProvider>
+          <Router>
+            <Routes>
+              {/* Redirect root to login */}
+              <Route path="/" element={<Navigate to="/login" replace />} />
+              
+              {/* Login Route */}
+              <Route path="/login" element={<Login />} />
+              
+              {/* Protected Dashboard Route */}
+              <Route 
+                path="/dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              
+              {/* Catch all - redirect to login */}
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          </Router>
+        </AuthProvider>
       </ErrorBoundary>
     </div>
   );

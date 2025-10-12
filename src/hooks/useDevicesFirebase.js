@@ -46,7 +46,7 @@ const useDevicesFirebase = () => {
 
     // Transform to devices format
     const devicesData = Object.entries(deviceGroups).map(([deviceId, deviceCaptures]) => {
-      // Get latest capture untuk environmental data
+      // Get latest capture untuk environmental data dan location
       const latestCapture = deviceCaptures
         .sort((a, b) => b.created_at - a.created_at)[0];
 
@@ -60,34 +60,47 @@ const useDevicesFirebase = () => {
         console.log(`✅ Device ${deviceId}: ${aedesCount} DBD dari ${totalCount} total`);
       }
 
-      // Mock location data (nanti bisa dari database terpisah)
-      const mockLocations = {
-        'MOSQ-001': { lat: -6.895000, lng: 107.633000, location: 'Gedung A - Lantai 1 - Area Lobby' },
-        'MOSQ-002': { lat: -6.896000, lng: 107.634000, location: 'Gedung B - Lantai 2 - Area Kantin' },
-        'MOSQ-003': { lat: -6.897000, lng: 107.635000, location: 'Gedung C - Lantai 3 - Area Meeting' },
-        'MOSQ-004': { lat: -6.898000, lng: 107.636000, location: 'Gedung D - Lantai 1 - Area Koridor' },
-        'MOSQ-005': { lat: -6.899000, lng: 107.637000, location: 'Gedung E - Lantai 2 - Area Lab' }
+      // Get location from metadata first, fallback to mock data
+      let location = {
+        lat: latestCapture?.metadata?.latitude,
+        lng: latestCapture?.metadata?.longitude,
+        location: latestCapture?.metadata?.location || latestCapture?.metadata?.description
       };
 
-      const location = mockLocations[deviceId] || {
-        lat: -6.895000 + Math.random() * 0.01,
-        lng: 107.633000 + Math.random() * 0.01,
-        location: `${deviceId} Location`
-      };
+      // If no metadata location, use mock data
+      if (!location.lat || !location.lng) {
+        const mockLocations = {
+          'MOSQ-001': { lat: -6.895000, lng: 107.633000, location: 'Gedung A - Lantai 1 - Area Lobby' },
+          'MOSQ-002': { lat: -6.896000, lng: 107.634000, location: 'Gedung B - Lantai 2 - Area Kantin' },
+          'MOSQ-003': { lat: -6.897000, lng: 107.635000, location: 'Gedung C - Lantai 3 - Area Meeting' },
+          'MOSQ-004': { lat: -6.898000, lng: 107.636000, location: 'Gedung D - Lantai 1 - Area Koridor' },
+          'MOSQ-005': { lat: -6.899000, lng: 107.637000, location: 'Gedung E - Lantai 2 - Area Lab' }
+        };
+
+        location = mockLocations[deviceId] || {
+          lat: -6.895000 + Math.random() * 0.01,
+          lng: 107.633000 + Math.random() * 0.01,
+          location: `${deviceId} Location`
+        };
+      }
+
+      // Determine status from metadata or assume online if recent data
+      const status = latestCapture?.metadata?.status || 'online';
+      const isNew = latestCapture?.metadata?.isNew || false;
 
       return {
         id: deviceId,
         lat: location.lat,
         lng: location.lng,
         location: location.location,
-        status: 'online', // Assume online jika ada data recent
+        status: status,
         dbd: aedesCount, // For dashboard summary
         aedes: aedesCount, // For DeviceList component
         total: totalCount,
         temperature: latestCapture?.temperature || 0,
         humidity: latestCapture?.humidity || 0,
         lastUpdate: latestCapture ? new Date(latestCapture.created_at).toISOString() : '',
-        isNew: false
+        isNew: isNew
       };
     });
 
@@ -152,29 +165,65 @@ const useDevicesFirebase = () => {
   }, [transformCaptureToDevices]);
 
   /**
-   * Add new device (placeholder - nanti implement device management)
+   * Add new device
    */
   const addDevice = useCallback(async (deviceData) => {
     try {
       console.log('Adding device:', deviceData);
       
-      // For now, create a mock capture untuk device baru
-      const mockCapture = {
+      // Create device entry in Firebase with full metadata
+      // We'll use classifications node with initial empty classification
+      const newDeviceEntry = {
+        sample_id: `${deviceData.id}_${Date.now()}`,
         device_id: deviceData.id,
-        image_path: `images/${deviceData.id}/welcome.jpg`,
-        temperature: 25.0,
-        humidity: 60.0,
-        status: 'pending',
-        label: null,
-        confidence: null
+        label: null, // No classification yet
+        confidence: null,
+        dbd_confidence: null,
+        non_dbd_confidence: null,
+        processing_time: 0,
+        timestamp: Date.now(),
+        image_path: `uploads/${deviceData.id}_init.jpg`,
+        metadata: {
+          rssi: -50,
+          temperature: deviceData.temperature || 25.0,
+          humidity: deviceData.humidity || 60.0,
+          file_size: 0,
+          // Store device location and info in metadata
+          latitude: deviceData.lat,
+          longitude: deviceData.lng,
+          location: deviceData.location || deviceData.description,
+          description: deviceData.description,
+          status: deviceData.status || 'offline',
+          isNew: true
+        }
       };
 
-      await firebaseService.createCapture(mockCapture);
+      // Save to Firebase classifications node
+      await firebaseService.saveClassification(newDeviceEntry);
+      
+      // Update local state immediately
+      const newDevice = {
+        id: deviceData.id,
+        lat: deviceData.lat,
+        lng: deviceData.lng,
+        location: deviceData.location || deviceData.description,
+        status: deviceData.status || 'offline',
+        dbd: 0,
+        aedes: 0,
+        total: 0,
+        lastUpdate: new Date().toISOString(),
+        temperature: deviceData.temperature || 25.0,
+        humidity: deviceData.humidity || 60.0,
+        isNew: true
+      };
+      
+      setDevices(prevDevices => [...prevDevices, newDevice]);
       setLastUpdate(new Date().toISOString());
       
+      console.log('✅ Device added successfully:', newDevice);
       return deviceData;
     } catch (err) {
-      console.error('Error adding device:', err);
+      console.error('❌ Error adding device:', err);
       setError(err.message || 'Failed to add device');
       throw err;
     }

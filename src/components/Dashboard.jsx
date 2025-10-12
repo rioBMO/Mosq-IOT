@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Bug, 
   Thermometer, 
@@ -8,8 +9,12 @@ import {
   Calendar,
   MapPin,
   Plus,
-  HelpCircle
+  HelpCircle,
+  LogOut,
+  User
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import useUserPermissions from '../hooks/useUserPermissions';
 import MapView from './MapView';
 import DeviceDetail from './DeviceDetail';
 import DeviceList from './DeviceList';
@@ -26,6 +31,9 @@ import useDevicesFirebase from '../hooks/useDevicesFirebase';
  * Displays overview cards, map, and device management
  */
 const Dashboard = () => {
+  const navigate = useNavigate();
+  const { user, logout, isAdmin, isPublic } = useAuth();
+  
   // Use Firebase hook instead of regular useDevices
   const {
     devices,
@@ -37,6 +45,9 @@ const Dashboard = () => {
     refreshData,
     addDevice
   } = useDevicesFirebase();
+
+  // Get user permissions
+  const permissions = useUserPermissions(devices);
 
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [showDeviceDetail, setShowDeviceDetail] = useState(false);
@@ -141,6 +152,14 @@ const Dashboard = () => {
     setShowAddDevice(false);
     setIsAddMode(false);
     setSelectedLocation(null);
+  };
+
+  /**
+   * Handle logout
+   */
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
   };
 
   /**
@@ -261,6 +280,24 @@ const Dashboard = () => {
 
             {/* Header Actions */}
             <div className="flex items-center space-x-3">
+              {/* User Info */}
+              <div className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg ${
+                isAdmin 
+                  ? 'bg-blue-50 border border-blue-200' 
+                  : 'bg-green-50 border border-green-200'
+              }`}>
+                <User className={`h-4 w-4 ${isAdmin ? 'text-blue-600' : 'text-green-600'}`} />
+                <div className="flex flex-col">
+                  <span className={`text-sm font-medium ${isAdmin ? 'text-blue-900' : 'text-green-900'}`}>
+                    {user?.name || user?.username || 'User'}
+                  </span>
+                  <span className={`text-xs ${isAdmin ? 'text-blue-600' : 'text-green-600'}`}>
+                    {isAdmin ? '👔 Admin' : '👤 Masyarakat'}
+                    {isPublic && user?.deviceId && ` • ${user.deviceId}`}
+                  </span>
+                </div>
+              </div>
+              
               <span className="text-sm text-bice_blue-400">
                 Update: {formatLastUpdate(lastUpdate)}
               </span>
@@ -276,17 +313,43 @@ const Dashboard = () => {
                 </button>
               </Tooltip>
               
-              {/* Add Device Button */}
-              <Tooltip content="Tambah perangkat MosQ Trap baru ke sistem">
+              {/* Logout Button */}
+              <Tooltip content="Keluar dari dashboard">
                 <button
-                  onClick={handleAddDevice}
-                  className="flex items-center space-x-2 px-3 py-2 bg-pumpkin-500 text-white rounded-lg hover:bg-pumpkin-600 transition-colors"
-                  title="Tambah MosQ Trap baru"
+                  onClick={handleLogout}
+                  className="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  title="Logout"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span className="hidden sm:inline">Tambah MosQ Trap</span>
+                  <LogOut className="h-5 w-5" />
                 </button>
               </Tooltip>
+              
+              {/* Add Device Button */}
+              {permissions.canAddDevice ? (
+                <Tooltip content={isPublic ? "Daftarkan alat MosQ Anda ke sistem" : "Tambah perangkat MosQ Trap baru ke sistem"}>
+                  <button
+                    onClick={handleAddDevice}
+                    className="flex items-center space-x-2 px-3 py-2 bg-pumpkin-500 text-white rounded-lg hover:bg-pumpkin-600 transition-colors"
+                    title="Tambah MosQ Trap baru"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden sm:inline">
+                      {isPublic ? 'Daftarkan Alat' : 'Tambah MosQ Trap'}
+                    </span>
+                  </button>
+                </Tooltip>
+              ) : isPublic ? (
+                <Tooltip content={permissions.getAddDeviceBlockMessage()}>
+                  <button
+                    disabled
+                    className="flex items-center space-x-2 px-3 py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed opacity-60"
+                    title="Sudah mendaftarkan alat"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden sm:inline">Alat Terdaftar</span>
+                  </button>
+                </Tooltip>
+              ) : null}
               
               <Tooltip content="Refresh data dari semua perangkat">
                 <button

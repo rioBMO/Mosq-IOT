@@ -135,6 +135,54 @@ class FirebaseService {
     
     return () => off(classificationsRef, 'value', unsubscribe);
   }
+
+  /**
+   * Save a new classification/device entry
+   * Used when adding new devices manually
+   */
+  async saveClassification(classificationData) {
+    try {
+      const classificationsRef = ref(rtdb, 'classifications');
+      const sample_id = classificationData.sample_id || `${classificationData.device_id}_${Date.now()}`;
+      const newClassificationRef = ref(rtdb, `classifications/${sample_id}`);
+      
+      const classification = {
+        sample_id: sample_id,
+        device_id: classificationData.device_id,
+        label: classificationData.label,
+        confidence: classificationData.confidence,
+        dbd_confidence: classificationData.dbd_confidence,
+        non_dbd_confidence: classificationData.non_dbd_confidence,
+        processing_time: classificationData.processing_time || 0,
+        timestamp: classificationData.timestamp || Date.now(),
+        image_path: classificationData.image_path,
+        metadata: {
+          rssi: classificationData.metadata?.rssi || -50,
+          temperature: classificationData.metadata?.temperature || 25.0,
+          humidity: classificationData.metadata?.humidity || 60.0,
+          file_size: classificationData.metadata?.file_size || 0,
+          // Device location metadata
+          latitude: classificationData.metadata?.latitude,
+          longitude: classificationData.metadata?.longitude,
+          location: classificationData.metadata?.location,
+          description: classificationData.metadata?.description,
+          status: classificationData.metadata?.status || 'offline',
+          isNew: classificationData.metadata?.isNew || false
+        }
+      };
+      
+      await set(newClassificationRef, classification);
+      
+      // Update system stats after adding new device
+      await this.updateSystemStats();
+      
+      console.log('✅ Classification saved:', sample_id);
+      return classification;
+    } catch (error) {
+      console.error('❌ Error saving classification:', error);
+      throw error;
+    }
+  }
   
   // ===== STATS OPERATIONS =====
   

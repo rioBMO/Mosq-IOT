@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   X, 
   MapPin, 
@@ -10,6 +10,8 @@ import {
   Minimize2,
   Maximize2
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import useUserPermissions from '../hooks/useUserPermissions';
 import Tooltip from './UI/Tooltip';
 
 /**
@@ -17,6 +19,18 @@ import Tooltip from './UI/Tooltip';
  * Allows user to click on map to set location and configure device settings
  */
 const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLocation }) => {
+  const { user, isPublic, isAdmin } = useAuth();
+  const permissions = useUserPermissions([]);
+  
+  /**
+   * Generate unique device ID
+   */
+  const generateDeviceId = useCallback(() => {
+    const timestamp = Date.now().toString().slice(-4);
+    const random = Math.random().toString(36).substring(2, 4).toUpperCase();
+    return `MOSQ-${timestamp}${random}`;
+  }, []);
+  
   const [formData, setFormData] = useState({
     id: '',
     location: '',
@@ -32,8 +46,10 @@ const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLoca
    */
   useEffect(() => {
     if (isOpen) {
+      const deviceId = isPublic && user?.deviceId ? user.deviceId : generateDeviceId();
+      
       setFormData({
-        id: generateDeviceId(),
+        id: deviceId,
         location: '',
         description: '',
         type: 'MosQ-Trap'
@@ -42,7 +58,7 @@ const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLoca
       setWaitingForLocation(false);
       setIsMinimized(false);
     }
-  }, [isOpen]);
+  }, [isOpen, isPublic, user, generateDeviceId]);
 
   /**
    * Update location when map is clicked
@@ -65,15 +81,6 @@ const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLoca
       }
     }
   }, [selectedLocation, waitingForLocation, errors.location]);
-
-  /**
-   * Generate unique device ID
-   */
-  const generateDeviceId = () => {
-    const timestamp = Date.now().toString().slice(-4);
-    const random = Math.random().toString(36).substring(2, 4).toUpperCase();
-    return `MOSQ-${timestamp}${random}`;
-  };
 
   /**
    * Handle input changes
@@ -249,16 +256,27 @@ const AddDeviceModal = ({ isOpen, onClose, onAddDevice, onMapClick, selectedLoca
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Device ID
+                  {isPublic && (
+                    <span className="ml-2 text-xs text-green-600 font-normal">
+                      (Sesuai ID alat Anda)
+                    </span>
+                  )}
                 </label>
                 <input
                   type="text"
                   value={formData.id}
                   onChange={(e) => handleInputChange('id', e.target.value)}
+                  disabled={isPublic} // Disable untuk public user
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-pumpkin-500 focus:border-pumpkin-500 ${
                     errors.id ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  } ${isPublic ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                   placeholder="MOSQ-XXXX"
                 />
+                {isPublic && (
+                  <p className="text-xs text-gray-600 mt-1">
+                    Device ID otomatis sesuai dengan alat yang Anda beli
+                  </p>
+                )}
                 {errors.id && (
                   <p className="text-sm text-red-600 mt-1 flex items-center space-x-1">
                     <AlertCircle className="h-4 w-4" />
