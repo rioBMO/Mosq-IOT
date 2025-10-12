@@ -150,6 +150,36 @@ def verify_api_key():
     return True
 
 
+# Species to DBD mapping
+SPECIES_CLASSES = [
+    'Ae-aegypti',           # Index 0 - DBD vector (primary)
+    'Ae-albopictus',        # Index 1 - DBD vector (secondary)
+    'Ae-vexans',            # Index 2 - Non-DBD
+    'An-tessellatus',       # Index 3 - Non-DBD (malaria vector)
+    'Cx-quinquefasciatus',  # Index 4 - Non-DBD (filariasis vector)
+    'Cx-vishnui',           # Index 5 - Non-DBD
+    'Misc'                  # Index 6 - Non-DBD (miscellaneous)
+]
+
+# DBD vectors (dengue fever vectors)
+DBD_SPECIES = ['Ae-aegypti', 'Ae-albopictus']
+
+
+def map_species_to_dbd(species):
+    """
+    Map mosquito species to DBD/Non-DBD category
+    
+    Args:
+        species: Species name from classification
+        
+    Returns:
+        tuple: (category, is_dbd) where category is 'dbd' or 'non_dbd'
+    """
+    is_dbd = species in DBD_SPECIES
+    category = 'dbd' if is_dbd else 'non_dbd'
+    return category, is_dbd
+
+
 def allowed_file(filename):
     """Check if file extension is allowed"""
     allowed_extensions = os.getenv('ALLOWED_EXTENSIONS', 'jpg,jpeg,png').split(',')
@@ -208,30 +238,46 @@ def classify_mosquito(image_path):
         # Get output tensor
         predictions = tflite_interpreter.get_tensor(output_details[0]['index'])
         
-        # Process predictions
-        # Assuming binary classification: [non_dbd_prob, dbd_prob]
-        dbd_confidence = float(predictions[0][1]) if len(predictions[0]) > 1 else float(predictions[0][0])
-        non_dbd_confidence = float(predictions[0][0]) if len(predictions[0]) > 1 else 1.0 - dbd_confidence
+        # Process predictions for multi-class classification (7 species)
+        species_predictions = predictions[0]
         
-        # Determine label
-        if dbd_confidence > non_dbd_confidence:
-            label = 'dbd'
-            confidence = dbd_confidence
-        else:
-            label = 'non_dbd'
-            confidence = non_dbd_confidence
+        # Get predicted species (highest probability)
+        predicted_index = int(np.argmax(species_predictions))
+        predicted_species = SPECIES_CLASSES[predicted_index]
+        species_confidence = float(species_predictions[predicted_index])
+        
+        # Map species to DBD/Non-DBD category
+        dbd_category, is_dbd = map_species_to_dbd(predicted_species)
+        
+        # Calculate DBD and Non-DBD confidence based on species
+        # Sum probabilities of all DBD species vs Non-DBD species
+        dbd_confidence = 0.0
+        non_dbd_confidence = 0.0
+        
+        for idx, prob in enumerate(species_predictions):
+            species = SPECIES_CLASSES[idx]
+            if species in DBD_SPECIES:
+                dbd_confidence += float(prob)
+            else:
+                non_dbd_confidence += float(prob)
         
         processing_time = time.time() - start_time
         
         result = {
-            'label': label,
-            'confidence': confidence,
-            'dbd_confidence': dbd_confidence,
-            'non_dbd_confidence': non_dbd_confidence,
-            'processing_time': processing_time
+            'label': dbd_category,  # 'dbd' or 'non_dbd'
+            'confidence': species_confidence,  # Confidence of predicted species
+            'species': predicted_species,  # Actual species name
+            'species_confidence': species_confidence,
+            'dbd_confidence': dbd_confidence,  # Total probability of DBD species
+            'non_dbd_confidence': non_dbd_confidence,  # Total probability of Non-DBD species
+            'processing_time': processing_time,
+            'all_predictions': {
+                species: float(prob) 
+                for species, prob in zip(SPECIES_CLASSES, species_predictions)
+            }
         }
         
-        logger.info(f"Classification result: {label} ({confidence:.3f}) in {processing_time:.3f}s")
+        logger.info(f"Classification result: {predicted_species} → {dbd_category} ({species_confidence:.3f}) in {processing_time:.3f}s")
         
         return result
         
@@ -253,11 +299,14 @@ def save_to_firebase(sample_id, device_id, classification_result, image_path, me
         data = {
             'sample_id': sample_id,
             'device_id': device_id,
-            'label': classification_result['label'],
+            'label': classification_result['label'],  # 'dbd' or 'non_dbd'
+            'species': classification_result['species'],  # Actual species name
             'confidence': classification_result['confidence'],
+            'species_confidence': classification_result['species_confidence'],
             'dbd_confidence': classification_result['dbd_confidence'],
             'non_dbd_confidence': classification_result['non_dbd_confidence'],
             'processing_time': classification_result['processing_time'],
+            'all_predictions': classification_result.get('all_predictions', {}),
             'timestamp': int(time.time() * 1000),
             'image_path': image_path,
             'metadata': metadata
@@ -438,17 +487,20 @@ def upload_image():
             'sample_id': sample_id,
             'device_id': device_id,
             'classification': {
-                'label': classification_result['label'],
+                'label': classification_result['label'],  # 'dbd' or 'non_dbd'
+                'species': classification_result['species'],  # Actual species name
                 'confidence': classification_result['confidence'],
+                'species_confidence': classification_result['species_confidence'],
                 'dbd_confidence': classification_result['dbd_confidence'],
                 'non_dbd_confidence': classification_result['non_dbd_confidence'],
-                'processing_time': classification_result['processing_time']
+                'processing_time': classification_result['processing_time'],
+                'all_predictions': classification_result.get('all_predictions', {})
             },
             'firebase_saved': firebase_saved,
-            'message': f"Classified as {classification_result['label']} with {classification_result['confidence']:.1%} confidence"
+            'message': f"Classified as {classification_result['species']} → {classification_result['label']} with {classification_result['confidence']:.1%} confidence"
         }
         
-        logger.info(f"[OK] Classification complete: {classification_result['label']} ({classification_result['confidence']:.3f})")
+        logger.info(f"[OK] Classification complete: {classification_result['species']} → {classification_result['label']} ({classification_result['confidence']:.3f})")
         
         return jsonify(response_data), 200
         

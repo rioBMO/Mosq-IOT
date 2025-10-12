@@ -145,12 +145,12 @@ def main():
     # Define model paths (update these paths to your actual model files)
     models_to_convert = [
         {
-            'path': 'models/best_mnv2.h5',
-            'output': 'mosquito_classifier_mnv2.tflite'
+            'path': 'best_mnv2.h5',
+            'output': 'dbd_classifier.tflite'
         },
         {
-            'path': 'models/dbd_classifier_final.keras',
-            'output': 'mosquito_classifier_final.tflite'
+            'path': 'dbd_classifier_final.keras',
+            'output': 'dbd_classifier.tflite'
         }
     ]
     
