@@ -281,37 +281,6 @@ const Login = () => {
               )}
             </button>
           </form>
-
-          {/* Demo Credentials Info */}
-          <div className={`mt-6 p-4 border-2 rounded-lg ${
-            loginType === 'admin' 
-              ? 'bg-blue-50 border-blue-200'
-              : 'bg-green-50 border-green-200'
-          }`}>
-            <p className={`text-sm font-medium mb-2 ${
-              loginType === 'admin' ? 'text-blue-800' : 'text-green-800'
-            }`}>
-              💡 {loginType === 'admin' ? 'Demo Admin:' : 'Demo Device ID:'}
-            </p>
-            <div className={`text-xs space-y-1 ${
-              loginType === 'admin' ? 'text-blue-700' : 'text-green-700'
-            }`}>
-              {loginType === 'admin' ? (
-                <>
-                  <p><strong>Username:</strong> admin</p>
-                  <p><strong>Password:</strong> admin123</p>
-                </>
-              ) : (
-                <>
-                  <p><strong>Device ID:</strong> MOSQ-001</p>
-                  <p><strong>Password:</strong> device001</p>
-                  <p className="text-xs text-gray-600 mt-2">
-                    (MOSQ-002/device002 dan MOSQ-003/device003 juga tersedia)
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Footer */}

@@ -1,31 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import firebaseService from '../firebase/database';
 
 const AuthContext = createContext(null);
-
-// Demo users - In production, this should be in backend/database
-const DEMO_USERS = [
-  { 
-    username: 'admin', 
-    password: 'admin123', 
-    name: 'Administrator', 
-    role: 'admin',
-    organization: 'Dinas Kesehatan'
-  },
-  { 
-    username: 'user', 
-    password: 'user123', 
-    name: 'User', 
-    role: 'admin',
-    organization: 'Dinas Kesehatan'
-  },
-];
-
-// Demo device IDs for public users - In production, validate against database
-const DEMO_DEVICE_IDS = [
-  { deviceId: 'MOSQ-001', password: 'device001', owner: 'Budi Santoso', address: 'Jl. Merdeka No. 123' },
-  { deviceId: 'MOSQ-002', password: 'device002', owner: 'Siti Nurhaliza', address: 'Jl. Sudirman No. 45' },
-  { deviceId: 'MOSQ-003', password: 'device003', owner: 'Ahmad Rizki', address: 'Jl. Gatot Subroto No. 67' },
-];
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -47,58 +23,58 @@ export const AuthProvider = ({ children }) => {
 
   // Login function for admin users
   const login = async (username, password) => {
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      // Get user from Firebase
+      const foundUser = await firebaseService.getAdminUser(username);
 
-    // Find user with matching credentials
-    const foundUser = DEMO_USERS.find(
-      u => u.username === username && u.password === password
-    );
+      if (foundUser && foundUser.password === password) {
+        // Remove password before storing
+        const userWithoutPassword = {
+          username: foundUser.username,
+          name: foundUser.name,
+          role: foundUser.role,
+          organization: foundUser.organization
+        };
+        
+        setUser(userWithoutPassword);
+        localStorage.setItem('mosq_user', JSON.stringify(userWithoutPassword));
+        return true;
+      }
 
-    if (foundUser) {
-      // Remove password before storing
-      const userWithoutPassword = {
-        username: foundUser.username,
-        name: foundUser.name,
-        role: foundUser.role,
-        organization: foundUser.organization
-      };
-      
-      setUser(userWithoutPassword);
-      localStorage.setItem('mosq_user', JSON.stringify(userWithoutPassword));
-      return true;
+      return false;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
     }
-
-    return false;
   };
 
   // Login function for public users (device owners)
   const loginAsPublic = async (deviceId, password) => {
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      // Get device user from Firebase
+      const foundDevice = await firebaseService.getPublicUser(deviceId);
 
-    // Find device with matching credentials
-    const foundDevice = DEMO_DEVICE_IDS.find(
-      d => d.deviceId === deviceId && d.password === password
-    );
+      if (foundDevice && foundDevice.password === password) {
+        // Create public user object
+        const publicUser = {
+          username: deviceId,
+          name: foundDevice.owner,
+          role: 'public',
+          deviceId: deviceId,
+          address: foundDevice.address,
+          organization: 'Masyarakat Umum'
+        };
+        
+        setUser(publicUser);
+        localStorage.setItem('mosq_user', JSON.stringify(publicUser));
+        return true;
+      }
 
-    if (foundDevice) {
-      // Create public user object
-      const publicUser = {
-        username: deviceId,
-        name: foundDevice.owner,
-        role: 'public',
-        deviceId: deviceId,
-        address: foundDevice.address,
-        organization: 'Masyarakat Umum'
-      };
-      
-      setUser(publicUser);
-      localStorage.setItem('mosq_user', JSON.stringify(publicUser));
-      return true;
+      return false;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
     }
-
-    return false;
   };
 
   // Logout function

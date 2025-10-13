@@ -8,6 +8,85 @@ import { rtdb, storage } from './config';
  */
 class FirebaseService {
   
+  // ===== USER AUTHENTICATION OPERATIONS =====
+  
+  /**
+   * Get admin user by username
+   */
+  async getAdminUser(username) {
+    try {
+      const userRef = ref(rtdb, `users/admins/${username}`);
+      const snapshot = await get(userRef);
+      
+      if (snapshot.exists()) {
+        return snapshot.val();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error getting admin user:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get public user (device owner) by device ID
+   */
+  async getPublicUser(deviceId) {
+    try {
+      const userRef = ref(rtdb, `users/public/${deviceId}`);
+      const snapshot = await get(userRef);
+      
+      if (snapshot.exists()) {
+        return snapshot.val();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error getting public user:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create or update admin user
+   */
+  async setAdminUser(username, userData) {
+    try {
+      const userRef = ref(rtdb, `users/admins/${username}`);
+      await set(userRef, {
+        username,
+        password: userData.password, // In production, hash this!
+        name: userData.name,
+        role: 'admin',
+        organization: userData.organization || 'Dinas Kesehatan',
+        createdAt: userData.createdAt || Date.now()
+      });
+    } catch (error) {
+      console.error('Error setting admin user:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create or update public user (device owner)
+   */
+  async setPublicUser(deviceId, userData) {
+    try {
+      const userRef = ref(rtdb, `users/public/${deviceId}`);
+      await set(userRef, {
+        deviceId,
+        password: userData.password, // In production, hash this!
+        owner: userData.owner,
+        address: userData.address,
+        role: 'public',
+        phone: userData.phone || null,
+        createdAt: userData.createdAt || Date.now()
+      });
+    } catch (error) {
+      console.error('Error setting public user:', error);
+      throw error;
+    }
+  }
+  
   // ===== CAPTURES OPERATIONS =====
   
   /**
