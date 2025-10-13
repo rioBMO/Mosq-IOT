@@ -262,51 +262,57 @@ const Dashboard = () => {
     <div className="min-h-screen bg-anti_flash_white-600">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-silver-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <Bug className="h-8 w-8 text-pumpkin-500" />
-                <h1 className="text-2xl font-bold text-polynesian_blue-500">MosQ IoT Dashboard</h1>
+        <div className="w-full px-3 sm:px-4 lg:px-8">
+          <div className="flex justify-between items-center py-2 sm:py-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="flex items-center space-x-1 sm:space-x-2">
+                <Bug className="h-6 w-6 sm:h-8 sm:w-8 text-pumpkin-500" />
+                <h1 className="text-base sm:text-xl lg:text-2xl font-bold text-polynesian_blue-500">
+                  <span className="hidden sm:inline">MosQ IoT Dashboard</span>
+                  <span className="sm:hidden">MosQ IoT</span>
+                </h1>
               </div>
               
-              {/* Connection Status */}
-              <ConnectionStatus 
-                status={connectionStatus} 
-                lastUpdate={lastUpdate}
-                onRefresh={refreshData}
-              />
+              {/* Connection Status - Hidden on small mobile */}
+              <div className="hidden md:block">
+                <ConnectionStatus 
+                  status={connectionStatus} 
+                  lastUpdate={lastUpdate}
+                  onRefresh={refreshData}
+                />
+              </div>
             </div>
 
             {/* Header Actions */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1 sm:space-x-3">
               {/* User Info */}
-              <div className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg ${
+              <div className={`flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg ${
                 isAdmin 
                   ? 'bg-blue-50 border border-blue-200' 
                   : 'bg-green-50 border border-green-200'
               }`}>
-                <User className={`h-4 w-4 ${isAdmin ? 'text-blue-600' : 'text-green-600'}`} />
+                <User className={`h-3 w-3 sm:h-4 sm:w-4 ${isAdmin ? 'text-blue-600' : 'text-green-600'}`} />
                 <div className="flex flex-col">
-                  <span className={`text-sm font-medium ${isAdmin ? 'text-blue-900' : 'text-green-900'}`}>
+                  <span className={`text-xs sm:text-sm font-medium ${isAdmin ? 'text-blue-900' : 'text-green-900'} truncate max-w-[80px] sm:max-w-none`}>
                     {user?.name || user?.username || 'User'}
                   </span>
-                  <span className={`text-xs ${isAdmin ? 'text-blue-600' : 'text-green-600'}`}>
+                  <span className={`text-[10px] sm:text-xs ${isAdmin ? 'text-blue-600' : 'text-green-600'} hidden sm:inline`}>
                     {isAdmin ? '👔 Admin' : '👤 Masyarakat'}
                     {isPublic && user?.deviceId && ` • ${user.deviceId}`}
                   </span>
                 </div>
               </div>
               
-              <span className="text-sm text-bice_blue-400">
+              {/* Update time - Hidden on mobile */}
+              <span className="text-sm text-bice_blue-400 hidden lg:inline">
                 Update: {formatLastUpdate(lastUpdate)}
               </span>
               
-              {/* Help Button */}
+              {/* Help Button - Hidden on small mobile */}
               <Tooltip content="Bantuan & Panduan Penggunaan">
                 <button
                   onClick={handleShowHelp}
-                  className="p-2 text-bice_blue-400 hover:text-polynesian_blue-500 hover:bg-anti_flash_white-700 rounded-lg transition-colors"
+                  className="hidden sm:block p-2 text-bice_blue-400 hover:text-polynesian_blue-500 hover:bg-anti_flash_white-700 rounded-lg transition-colors"
                   title="Bantuan"
                 >
                   <HelpCircle className="h-5 w-5" />
@@ -317,10 +323,10 @@ const Dashboard = () => {
               <Tooltip content="Keluar dari dashboard">
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-1.5 sm:p-2 text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   title="Logout"
                 >
-                  <LogOut className="h-5 w-5" />
+                  <LogOut className="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
               </Tooltip>
               
@@ -329,7 +335,7 @@ const Dashboard = () => {
                 <Tooltip content={isPublic ? "Daftarkan alat MosQ Anda ke sistem" : "Tambah perangkat MosQ Trap baru ke sistem"}>
                   <button
                     onClick={handleAddDevice}
-                    className="flex items-center space-x-2 px-3 py-2 bg-pumpkin-500 text-white rounded-lg hover:bg-pumpkin-600 transition-colors"
+                    className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-pumpkin-500 text-white rounded-lg hover:bg-pumpkin-600 transition-colors text-xs sm:text-sm"
                     title="Tambah MosQ Trap baru"
                   >
                     <Plus className="h-4 w-4" />
@@ -342,7 +348,7 @@ const Dashboard = () => {
                 <Tooltip content={permissions.getAddDeviceBlockMessage()}>
                   <button
                     disabled
-                    className="flex items-center space-x-2 px-3 py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed opacity-60"
+                    className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1.5 sm:py-2 bg-gray-300 text-gray-500 rounded-lg cursor-not-allowed opacity-60 text-xs sm:text-sm"
                     title="Sudah mendaftarkan alat"
                   >
                     <Plus className="h-4 w-4" />
@@ -367,40 +373,40 @@ const Dashboard = () => {
 
       {/* Error Alert */}
       {error && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="bg-red-50 border border-red-200 rounded-md p-4">
+        <div className="w-full px-3 sm:px-4 lg:px-8 pt-4">
+          <div className="bg-red-50 border border-red-200 rounded-md p-3 sm:p-4">
             <div className="flex">
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
+                <h3 className="text-xs sm:text-sm font-medium text-red-800">Error</h3>
+                <p className="text-xs sm:text-sm text-red-700 mt-1">{error}</p>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="w-full px-3 sm:px-4 lg:px-8 py-3 sm:py-6">
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
           {summaryCards.map((card, index) => (
             <Tooltip 
               key={index}
               content={`${card.description}. Trend: ${card.trend}`}
               position="bottom"
             >
-              <div className="bg-anti_flash_white-500 rounded-xl shadow-sm p-6 hover:shadow-lg transition-all duration-200 border border-silver-600 cursor-help group">
+              <div className="bg-anti_flash_white-500 rounded-lg sm:rounded-xl shadow-sm p-3 sm:p-6 hover:shadow-lg transition-all duration-200 border border-silver-600 cursor-help group">
                 <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-4">
-                    <div className={`${card.bgColor} ${card.color} p-3 rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-200`}>
-                      <card.icon className="h-6 w-6" />
+                  <div className="flex items-center space-x-2 sm:space-x-4">
+                    <div className={`${card.bgColor} ${card.color} p-2 sm:p-3 rounded-lg sm:rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-200`}>
+                      <card.icon className="h-4 w-4 sm:h-6 sm:w-6" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-bice_blue-500 mb-1">{card.title}</p>
-                      <p className="text-2xl font-bold text-polynesian_blue-500 leading-tight">{card.value}</p>
+                      <p className="text-[10px] sm:text-sm font-medium text-bice_blue-500 mb-0.5 sm:mb-1">{card.title}</p>
+                      <p className="text-lg sm:text-2xl font-bold text-polynesian_blue-500 leading-tight">{card.value}</p>
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 pt-4 border-t border-silver-500">
+                <div className="mt-2 sm:mt-4 pt-2 sm:pt-4 border-t border-silver-500 hidden sm:block">
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-bice_blue-400 flex-1">{card.description}</p>
                     <p className="text-xs text-pumpkin-600 font-semibold ml-2">{card.trend}</p>
@@ -412,16 +418,16 @@ const Dashboard = () => {
         </div>
 
         {/* Environment Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
           {environmentCards.map((card, index) => (
-            <div key={index} className="bg-anti_flash_white-500 rounded-xl shadow-sm p-6 hover:shadow-lg transition-all duration-200 border border-anti_flash_white-400 group">
-              <div className="flex items-center space-x-4">
-                <div className={`${card.bgColor} ${card.color} p-3 rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-200`}>
-                  <card.icon className="h-6 w-6" />
+            <div key={index} className="bg-anti_flash_white-500 rounded-lg sm:rounded-xl shadow-sm p-3 sm:p-6 hover:shadow-lg transition-all duration-200 border border-anti_flash_white-400 group">
+              <div className="flex items-center space-x-2 sm:space-x-4">
+                <div className={`${card.bgColor} ${card.color} p-2 sm:p-3 rounded-lg sm:rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-200`}>
+                  <card.icon className="h-4 w-4 sm:h-6 sm:w-6" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-bice_blue-400 mb-1">{card.title}</p>
-                  <p className="text-2xl font-bold text-polynesian_blue-500 leading-tight">{card.value}</p>
+                  <p className="text-[10px] sm:text-sm font-medium text-bice_blue-400 mb-0.5 sm:mb-1">{card.title}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-polynesian_blue-500 leading-tight">{card.value}</p>
                 </div>
               </div>
             </div>
@@ -429,19 +435,19 @@ const Dashboard = () => {
         </div>
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-3 sm:gap-6">
           {/* Map Section */}
           <div className="xl:col-span-3">
-            <div className="bg-silver-700 rounded-lg shadow-sm p-6 h-[600px] flex flex-col border border-silver-500">
-              <div className="flex justify-between items-center mb-4">
+            <div className="bg-silver-700 rounded-lg shadow-sm p-3 sm:p-6 h-[400px] sm:h-[500px] lg:h-[600px] flex flex-col border border-silver-500">
+              <div className="flex justify-between items-center mb-2 sm:mb-4">
                 <Tooltip content="Peta interaktif menampilkan lokasi semua perangkat MosQ Trap. Klik marker untuk detail.">
-                  <h2 className="text-lg font-semibold text-polynesian_blue-500 cursor-help">Peta Perangkat</h2>
+                  <h2 className="text-sm sm:text-lg font-semibold text-polynesian_blue-500 cursor-help">Peta Perangkat</h2>
                 </Tooltip>
-                <div className="flex items-center space-x-2 text-sm text-bice_blue-400">
+                <div className="flex items-center space-x-2 text-xs sm:text-sm text-bice_blue-400">
                   <Tooltip content="Perangkat yang aktif dan mengirim data">
                     <div className="flex items-center space-x-1 cursor-help">
-                      <div className="w-3 h-3 bg-pumpkin-500 rounded-full"></div>
-                      <span>Online</span>
+                      <div className="w-2 h-2 sm:w-3 sm:h-3 bg-pumpkin-500 rounded-full"></div>
+                      <span className="hidden sm:inline">Online</span>
                     </div>
                   </Tooltip>
                   <Tooltip content="Perangkat yang tidak terhubung atau bermasalah">

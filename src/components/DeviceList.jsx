@@ -81,25 +81,25 @@ const DeviceList = ({ devices = [], onDeviceSelect, selectedDevice }) => {
   }
 
   return (
-    <div className="bg-anti_flash_white-400 rounded-lg shadow-sm h-[600px] flex flex-col border border-anti_flash_white-300">
+    <div className="bg-anti_flash_white-400 rounded-lg shadow-sm h-[400px] sm:h-[500px] lg:h-[600px] flex flex-col border border-anti_flash_white-300">
       {/* Header */}
-      <div className="p-6 border-b border-anti_flash_white-300 flex-shrink-0">
+      <div className="p-3 sm:p-6 border-b border-anti_flash_white-300 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-polynesian_blue-500">Daftar Perangkat</h2>
-          <span className="text-sm text-bice_blue-400">{devices.length} perangkat</span>
+          <h2 className="text-sm sm:text-lg font-semibold text-polynesian_blue-500">Daftar Perangkat</h2>
+          <span className="text-xs sm:text-sm text-bice_blue-400">{devices.length} perangkat</span>
         </div>
         
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 mt-3 sm:mt-4">
           <div className="text-center p-2 bg-pumpkin-100 rounded-lg">
-            <p className="text-xs text-pumpkin-600 font-medium">Online</p>
-            <p className="text-lg font-bold text-pumpkin-700">
+            <p className="text-[10px] sm:text-xs text-pumpkin-600 font-medium">Online</p>
+            <p className="text-base sm:text-lg font-bold text-pumpkin-700">
               {devices.filter(d => d.status === 'online').length}
             </p>
           </div>
           <div className="text-center p-2 bg-red-50 rounded-lg">
-            <p className="text-xs text-red-600 font-medium">Offline</p>
-            <p className="text-lg font-bold text-red-700">
+            <p className="text-[10px] sm:text-xs text-red-600 font-medium">Offline</p>
+            <p className="text-base sm:text-lg font-bold text-red-700">
               {devices.filter(d => d.status === 'offline').length}
             </p>
           </div>
@@ -119,41 +119,41 @@ const DeviceList = ({ devices = [], onDeviceSelect, selectedDevice }) => {
                 key={device.id}
                 onClick={() => onDeviceSelect && onDeviceSelect(device)}
                 className={`
-                  p-4 cursor-pointer transition-all duration-200 hover:bg-anti_flash_white-600
+                  p-3 sm:p-4 cursor-pointer transition-all duration-200 hover:bg-anti_flash_white-600
                   ${isSelected ? 'bg-bice_blue-100 border-l-4 border-bice_blue-500' : ''}
                   ${isOwned ? 'bg-green-50 border-l-4 border-green-500' : ''}
                 `}
               >
                 {/* Device Header */}
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center space-x-2">
-                    <h3 className="font-medium text-polynesian_blue-500">{device.id}</h3>
+                  <div className="flex items-center space-x-1 sm:space-x-2 flex-wrap">
+                    <h3 className="font-medium text-sm sm:text-base text-polynesian_blue-500 truncate max-w-[100px] sm:max-w-none">{device.id}</h3>
                     {isOwned && (
-                      <span className="px-2 py-1 bg-green-200 text-green-800 text-xs rounded-full font-medium flex items-center gap-1">
-                        <Home className="h-3 w-3" />
-                        Alat Saya
+                      <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-green-200 text-green-800 text-[10px] sm:text-xs rounded-full font-medium flex items-center gap-1">
+                        <Home className="h-2 w-2 sm:h-3 sm:w-3" />
+                        <span className="hidden sm:inline">Alat Saya</span>
                       </span>
                     )}
                     {device.isNew && (
-                      <span className="px-2 py-1 bg-pumpkin-200 text-pumpkin-800 text-xs rounded-full font-medium animate-pulse">
+                      <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-pumpkin-200 text-pumpkin-800 text-[10px] sm:text-xs rounded-full font-medium animate-pulse">
                         Baru
                       </span>
                     )}
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(device.status)}`}>
+                    <span className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium border ${getStatusColor(device.status)}`}>
                       {device.status === 'online' ? 'Online' : 'Offline'}
                     </span>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-bice_blue-400" />
+                  <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-bice_blue-400 flex-shrink-0" />
                 </div>
 
                 {/* Location */}
-                <div className="flex items-center space-x-1 mb-3">
-                  <MapPin className="h-3 w-3 text-bice_blue-400" />
-                  <span className="text-xs text-bice_blue-300 truncate">{device.location}</span>
+                <div className="flex items-center space-x-1 mb-2 sm:mb-3">
+                  <MapPin className="h-3 w-3 text-bice_blue-400 flex-shrink-0" />
+                  <span className="text-[10px] sm:text-xs text-bice_blue-300 truncate">{device.location}</span>
                 </div>
 
                 {/* Metrics Grid */}
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2 text-[10px] sm:text-xs">
                   <div className="flex items-center space-x-1">
                     <Bug className="h-3 w-3 text-red-500" />
                     <span className="text-bice_blue-400">Aedes:</span>
